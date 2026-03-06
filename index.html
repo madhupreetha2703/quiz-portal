@@ -1,0 +1,443 @@
+```html
+<!DOCTYPE html>
+<html>
+<head>
+<title>Creative Quiz Portal</title>
+
+<style>
+
+body{
+font-family:Arial;
+text-align:center;
+background:linear-gradient(135deg,#5f0a87,#a4508b);
+color:white;
+}
+
+/* login */
+
+#loginPage{
+margin-top:120px;
+}
+
+input{
+padding:10px;
+border-radius:8px;
+border:none;
+margin:5px;
+}
+
+button{
+padding:10px 20px;
+background:#7b23da;
+border:none;
+color:white;
+border-radius:8px;
+cursor:pointer;
+}
+
+/* quiz */
+
+#quizPage{
+display:none;
+margin-top:50px;
+}
+
+.option{
+background:#f3c4fb;
+color:black;
+padding:10px;
+margin:10px auto;
+width:320px;
+border-radius:10px;
+cursor:pointer;
+}
+
+.option:hover{
+background:#e6ccff;
+}
+
+#nextBtn{
+display:none;
+margin-top:20px;
+}
+
+/* timer */
+
+#timer{
+font-size:22px;
+margin:10px;
+}
+
+.red{
+color:red;
+font-weight:bold;
+}
+
+/* score */
+
+#scorePage{
+display:none;
+margin-top:80px;
+}
+
+/* round score */
+
+.circle{
+width:220px;
+height:220px;
+border-radius:50%;
+margin:auto;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:25px;
+background:conic-gradient(#ff4dff 0%,#ddd 0%);
+}
+
+/* confetti */
+
+.confetti{
+position:fixed;
+top:-10px;
+width:10px;
+height:14px;
+animation:fall 4s linear infinite;
+}
+
+@keyframes fall{
+0%{transform:translateY(-10px);}
+100%{transform:translateY(100vh);}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- LOGIN -->
+
+<div id="loginPage">
+
+<h1>Creative Quiz Portal</h1>
+
+<input id="name" placeholder="Enter Name">
+
+<br>
+
+<input id="dept" placeholder="Enter Department">
+
+<br><br>
+
+<button onclick="startQuiz()">Start Quiz</button>
+
+</div>
+
+
+<!-- QUIZ -->
+
+<div id="quizPage">
+
+<h2 id="qNumber"></h2>
+
+<div id="timer">60</div>
+
+<h3 id="question"></h3>
+
+<div id="options"></div>
+
+<button id="nextBtn" onclick="nextQuestion()">Next</button>
+
+</div>
+
+
+<!-- SCORE -->
+
+<div id="scorePage">
+
+<h1>🎉 Congratulations</h1>
+
+<h2 id="username"></h2>
+
+<h3 id="userdept"></h3>
+
+<div class="circle" id="circle">
+
+<div>
+<span id="score"></span>/10<br>
+<span id="percent"></span>
+</div>
+
+</div>
+
+<br><br>
+
+<button onclick="reattempt()">Reattempt</button>
+
+<button onclick="downloadCertificate()">Download Certificate</button>
+
+</div>
+
+
+<script>
+
+let questions=[
+
+{q:"HTML stands for?",o:["Hyper Text Markup Language","High Text Machine","Hyper Tool","None"],a:0},
+
+{q:"CSS used for?",o:["Styling","Database","Server","Logic"],a:0},
+
+{q:"JavaScript is?",o:["Programming","Style","Database","Server"],a:0},
+
+{q:"Image tag?",o:["img","pic","src","image"],a:0},
+
+{q:"Frontend language?",o:["HTML","Python","Java","C"],a:0},
+
+{q:"CSS id symbol?",o:["#",".","@","$"],a:0},
+
+{q:"Link tag?",o:["a","link","href","url"],a:0},
+
+{q:"Browser language?",o:["JavaScript","Python","Java","C"],a:0},
+
+{q:"HTML extension?",o:[".html",".ht",".doc",".web"],a:0},
+
+{q:"CSS extension?",o:[".css",".design",".style",".web"],a:0}
+
+];
+
+let current=0;
+let score=0;
+let selected=null;
+let timer;
+let time=60;
+let userName="";
+let dept="";
+
+/* start */
+
+function startQuiz(){
+
+userName=document.getElementById("name").value;
+dept=document.getElementById("dept").value;
+
+document.getElementById("loginPage").style.display="none";
+document.getElementById("quizPage").style.display="block";
+
+loadQuestion();
+
+}
+
+/* load question */
+
+function loadQuestion(){
+
+selected=null;
+
+document.getElementById("nextBtn").style.display="none";
+
+time=60;
+document.getElementById("timer").innerText=time;
+
+startTimer();
+
+let q=questions[current];
+
+document.getElementById("qNumber").innerText="Question "+(current+1)+"/10";
+
+document.getElementById("question").innerText=q.q;
+
+let optHTML="";
+
+q.o.forEach((opt,i)=>{
+
+optHTML+=`<div class="option" onclick="selectAnswer(${i})">${opt}</div>`;
+
+});
+
+document.getElementById("options").innerHTML=optHTML;
+
+}
+
+/* timer */
+
+function startTimer(){
+
+timer=setInterval(()=>{
+
+time--;
+
+let t=document.getElementById("timer");
+
+t.innerText=time;
+
+if(time<=10){
+t.classList.add("red");
+}
+
+if(time==0){
+nextQuestion();
+}
+
+},1000);
+
+}
+
+/* select */
+
+function selectAnswer(i){
+
+selected=i;
+
+let options=document.querySelectorAll(".option");
+
+options.forEach(o=>o.style.background="#f3c4fb");
+
+options[i].style.background="#d580ff";
+
+document.getElementById("nextBtn").style.display="inline-block";
+
+}
+
+/* next */
+
+function nextQuestion(){
+
+clearInterval(timer);
+
+if(selected==questions[current].a){
+score++;
+}
+
+current++;
+
+if(current<questions.length){
+loadQuestion();
+}else{
+showScore();
+}
+
+}
+
+/* score */
+
+function showScore(){
+
+document.getElementById("quizPage").style.display="none";
+document.getElementById("scorePage").style.display="block";
+
+document.getElementById("username").innerText="Name: "+userName;
+document.getElementById("userdept").innerText="Department: "+dept;
+
+document.getElementById("score").innerText=score;
+
+let percent=(score/10)*100;
+
+document.getElementById("percent").innerText=percent+"%";
+
+let colors=["#ff4dff","#00ffff","#ffd11a","#66ff66","#ff6666"];
+
+let color=colors[Math.floor(Math.random()*colors.length)];
+
+document.getElementById("circle").style.background=
+`conic-gradient(${color} ${percent}%, #ddd ${percent}%)`;
+
+confetti();
+
+}
+
+/* confetti */
+
+function confetti(){
+
+for(let i=0;i<150;i++){
+
+let paper=document.createElement("div");
+
+paper.className="confetti";
+
+paper.style.left=Math.random()*100+"%";
+
+paper.style.background=`hsl(${Math.random()*360},70%,60%)`;
+
+paper.style.animationDuration=(Math.random()*3+2)+"s";
+
+document.body.appendChild(paper);
+
+}
+
+}
+
+/* reattempt */
+
+function reattempt(){
+
+current=0;
+score=0;
+
+document.getElementById("scorePage").style.display="none";
+document.getElementById("loginPage").style.display="block";
+
+}
+
+/* certificate */
+
+function downloadCertificate(){
+
+let percent=(score/10)*100;
+let date=new Date().toLocaleDateString();
+
+let quotes=[
+"Keep learning and keep growing!",
+"Success is the result of hard work.",
+"Your knowledge is your superpower!",
+"Great job! Keep pushing forward!"
+];
+
+let quote=quotes[Math.floor(Math.random()*quotes.length)];
+
+let canvas=document.createElement("canvas");
+canvas.width=1000;
+canvas.height=600;
+
+let ctx=canvas.getContext("2d");
+
+let grad=ctx.createLinearGradient(0,0,1000,600);
+grad.addColorStop(0,"#5f0a87");
+grad.addColorStop(1,"#a4508b");
+
+ctx.fillStyle=grad;
+ctx.fillRect(0,0,1000,600);
+
+ctx.fillStyle="white";
+ctx.textAlign="center";
+
+ctx.font="50px Arial";
+ctx.fillText("Certificate of Achievement",500,120);
+
+ctx.font="35px Arial";
+ctx.fillText(userName,500,230);
+
+ctx.font="25px Arial";
+ctx.fillText("Department: "+dept,500,280);
+
+ctx.fillText("Score: "+score+" / 10",500,350);
+ctx.fillText("Percentage: "+percent+"%",500,400);
+
+ctx.fillText("Date: "+date,500,450);
+
+ctx.font="28px Arial";
+ctx.fillText(quote,500,520);
+
+let link=document.createElement("a");
+link.download="quiz_certificate.png";
+link.href=canvas.toDataURL();
+
+link.click();
+
+}
+
+</script>
+
+</body>
+</html>
+```
